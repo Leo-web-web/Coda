@@ -1,0 +1,43 @@
+name: YF Build Unsigned IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install YF app icon
+        run: |
+          base64 --decode Scripts/YFIcon.png.b64 > ios/CodaIOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          ls -lh ios/CodaIOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+
+      - name: Build unsigned iOS IPA
+        run: |
+          VERSION="0.1.4"
+          BUILD_NUMBER="$(git rev-list --count HEAD)"
+          xcodebuild -workspace ios/CodaIOS.xcworkspace -scheme CodaIOS \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/ios-dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            build
+          APP="$RUNNER_TEMP/ios-dd/Build/Products/Release-iphoneos/CodaIOS.app"
+          mkdir -p "$RUNNER_TEMP/payload/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/payload/Payload/"
+          mkdir -p dist
+          (cd "$RUNNER_TEMP/payload" && zip -qry "$GITHUB_WORKSPACE/dist/YF-iOS-unsigned.ipa" Payload)
+          ls -lh dist/
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: YF-iOS-unsigned
+          path: dist/YF-iOS-unsigned.ipa
