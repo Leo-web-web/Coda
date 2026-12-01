@@ -16,7 +16,7 @@ jobs:
 
       - name: Install YF app icon
         run: |
-          base64 --decode Scripts/YFIcon.png.b64 > ios/CodaIOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          base64 -D -i Scripts/YFIcon.png.b64 -o ios/CodaIOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png
           ls -lh ios/CodaIOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 
       - name: Build unsigned iOS IPA
