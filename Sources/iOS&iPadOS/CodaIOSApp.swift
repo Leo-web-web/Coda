@@ -4,9 +4,56 @@ import CodaCore
 @main
 struct CodaIOSApp: App {
     @UIApplicationDelegateAdaptor(DownloadAppDelegate.self) private var downloadDelegate
+    @State private var showSplash = true
+
     var body: some Scene {
         WindowGroup {
-            IOSMainWindow()
+            ZStack {
+                IOSMainWindow()
+                if showSplash {
+                    YFSplashView {
+                        showSplash = false
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Simple launch splash, in the style of the X launch screen:
+/// black background, white YF centred, a gentle fade-and-scale in,
+/// a short hold, then a fade out to the main window.
+/// Total time is about 1.2 seconds and it only plays on a cold launch.
+struct YFSplashView: View {
+    var onFinished: () -> Void
+
+    @State private var opacity: Double = 0
+    @State private var scale: CGFloat = 0.92
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            Text("YF")
+                .font(.system(size: 96, weight: .black, design: .default))
+                .italic()
+                .foregroundStyle(.white)
+                .scaleEffect(scale)
+                .opacity(opacity)
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.35)) {
+                opacity = 1
+                scale = 1.0
+            }
+            Task {
+                try? await Task.sleep(for: .milliseconds(750))
+                withAnimation(.easeOut(duration: 0.35)) {
+                    opacity = 0
+                    scale = 1.04
+                }
+                try? await Task.sleep(for: .milliseconds(380))
+                onFinished()
+            }
         }
     }
 }
