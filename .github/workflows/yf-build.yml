@@ -6,6 +6,9 @@ on:
 permissions:
   contents: read
 
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
 jobs:
   build:
     runs-on: macos-26
@@ -14,6 +17,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check pinned Xcode
+        run: |
+          [ -d "$DEVELOPER_DIR" ] || { echo "Pinned Xcode not on this runner: $DEVELOPER_DIR" >&2; exit 1; }
+          xcodebuild -version
+          swift --version
+
       - name: Install YF app icon
         run: |
           base64 -D -i Scripts/YFIcon.png.b64 -o ios/CodaIOS/Assets.xcassets/AppIcon.appiconset/AppIcon.png
@@ -21,7 +30,7 @@ jobs:
 
       - name: Build unsigned iOS IPA
         run: |
-          VERSION="0.1.4"
+          VERSION="0.1.5"
           BUILD_NUMBER="$(git rev-list --count HEAD)"
           xcodebuild -workspace ios/CodaIOS.xcworkspace -scheme CodaIOS \
             -configuration Release -destination 'generic/platform=iOS' \
