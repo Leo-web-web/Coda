@@ -43,7 +43,7 @@ jobs:
           VERSION="0.1.7"
           echo "Building version $VERSION (run ${{ github.run_number }})"
           xcodebuild \
-            -project ios/Coda.xcodeproj \
+            -project ios/CodaIOS.xcodeproj \
             -scheme CodaIOS \
             -configuration Release \
             -destination 'generic/platform=iOS' \
@@ -58,7 +58,7 @@ jobs:
       - name: Package unsigned IPA
         run: |
           set -e
-          APP="build/DerivedData/Build/Products/Release-iphoneos/Coda.app"
+          APP="build/DerivedData/Build/Products/Release-iphoneos/CodaIOS.app"
           if [ ! -d "$APP" ]; then
             APP="build/DerivedData/Build/Products/Release-iphoneos/YF.app"
           fi
