@@ -27,7 +27,7 @@ jobs:
           set -e
           base64 -D -i Scripts/YFIcon.png.b64 -o /tmp/YFIcon.png
           ls -la /tmp/YFIcon.png
-          ICONSET="Sources/iOS&iPadOS/Config/Assets.xcassets/AppIcon.appiconset"
+          ICONSET="ios/CodaIOS/Assets.xcassets/AppIcon.appiconset"
           echo "iconset contents:"; ls -la "$ICONSET"
           # Overwrite every png already in the iconset with the YF icon
           # (keeping the same filenames/sizes referenced by Contents.json).
